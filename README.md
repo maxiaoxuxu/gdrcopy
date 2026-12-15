@@ -3,7 +3,7 @@
 A low-latency GPU memory copy library based on NVIDIA GPUDirect RDMA
 technology.
 
-[简体中文：GDRCopy 驱动与源码导读](docs/zh-CN/README.md)
+[GDRCopy 中文源码分析](docs/zh-CN/README.md)
 
 
 ## Introduction
