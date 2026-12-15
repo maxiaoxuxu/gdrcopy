@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="243" viewBox="0 0 780 243" role="img" aria-labelledby="title description">
+  <title id="title">字符设备后端如何取得 NVIDIA 页表</title>
+  <desc id="description">应用固定显存，用户态库向 gdrdrv 发出控制命令。gdrdrv 校验并对齐范围，调用 NVIDIA 取页函数，再保存页表并返回内核句柄。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#465b72"/></marker>
+    <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#174b8c"/></marker>
+    <marker id="teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#136551"/></marker>
+    <marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#8b4a11"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="779" height="242" rx="13" fill="#f6f8fb" stroke="#cbd6e3"/>
+  <rect x="24" y="16" width="732" height="32" rx="6" fill="#edf5ff" stroke="none"/>
+  <text x="36" y="37" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="start">上游 v2.5.2 已有这条路径 · 下面按分析基线中的调用名标注</text>
+  <rect x="24" y="64" width="192" height="65" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="120.0" y="89" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">应用发起固定</text>
+  <text x="120.0" y="110" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">gdr_pin_buffer_v2()</text>
+  <rect x="280" y="64" width="206" height="65" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="383.0" y="89" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">用户库发控制命令</text>
+  <text x="383.0" y="110" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">ioctl(PIN_BUFFER_V2)</text>
+  <rect x="550" y="64" width="206" height="65" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="653.0" y="89" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">内核对齐至 64 KiB 页</text>
+  <text x="653.0" y="110" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">__gdrdrv_pin_buffer()</text>
+  <path d="M216 96H276" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <path d="M486 96H546" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <path d="M653 129V147" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <rect x="409" y="151" width="347" height="66" rx="8" fill="#edf5ff" stroke="#cbd6e3"/>
+  <text x="582.5" y="176" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">gdrdrv 调用 NVIDIA 内核驱动</text>
+  <text x="582.5" y="197" fill="#174b8c" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">nvidia_p2p_get_pages[_persistent]()</text>
+  <path d="M409 183H357" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <rect x="24" y="151" width="329" height="66" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="188.5" y="176" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">gdrdrv 保存页表，向用户库返回句柄</text>
+  <text x="188.5" y="197" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">page_table → mr    |    handle → libgdrapi</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="283" viewBox="0 0 780 283" role="img" aria-labelledby="title description">
+  <title id="title">gdr_open 如何选择后端</title>
+  <desc id="description">2.6 起优先打开字符设备；失败时检查 DMA-BUF。环境变量为 1 时直接探测 DMA-BUF。探测通过时使用 DMA-BUF，失败时返回 NULL。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#465b72"/></marker>
+    <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#174b8c"/></marker>
+    <marker id="teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#136551"/></marker>
+    <marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#8b4a11"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="779" height="282" rx="13" fill="#f6f8fb" stroke="#cbd6e3"/>
+  <rect x="24" y="16" width="732" height="32" rx="6" fill="#edf5ff" stroke="none"/>
+  <text x="36" y="37" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="start">自上游 v2.6 起 · GDRCOPY_USE_DMABUF_MMAP=1 可跳过字符设备</text>
+  <rect x="24" y="68" width="233" height="62" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="140.5" y="93" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">默认：先打开字符设备</text>
+  <text x="140.5" y="114" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">/dev/gdrdrv + GET_VERSION</text>
+  <rect x="503" y="68" width="253" height="62" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="629.5" y="93" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">指定 DMA-BUF，或左侧失败</text>
+  <text x="629.5" y="114" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">libcuda.so ≥ 13.3</text>
+  <path d="M257 100H499" fill="none" stroke="#8b4a11" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#amber)"/>
+  <text x="380" y="88" fill="#8b4a11" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="400" text-anchor="middle">字符设备初始化失败</text>
+  <path d="M140 130V172" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <text x="151" y="156" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="start">成功</text>
+  <path d="M629 130V172" fill="none" stroke="#136551" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+  <text x="640" y="156" fill="#136551" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="start">显卡能力检查通过</text>
+  <rect x="24" y="176" width="233" height="62" rx="8" fill="#edf5ff" stroke="#cbd6e3"/>
+  <text x="140.5" y="201" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">后端：gdrdrv</text>
+  <text x="140.5" y="222" fill="#174b8c" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">GDR_USE_GDRDRV</text>
+  <rect x="503" y="176" width="253" height="62" rx="8" fill="#e8f7f1" stroke="#cbd6e3"/>
+  <text x="629.5" y="201" fill="#136551" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">后端：DMA-BUF</text>
+  <text x="629.5" y="222" fill="#136551" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">GDR_USE_DMABUF</text>
+  <text x="380" y="210" fill="#8b4a11" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="middle">DMA-BUF 探测失败时返回 NULL</text>
+  <text x="24" y="263" fill="#465b72" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="400" text-anchor="start">能力查询：v2.6 检查 DMA-BUF 导出支持，v2.7 改查 DMA-BUF CPU 映射支持。</text>
+</svg>

@@ -11,58 +11,17 @@
 
 DMA-BUF 是 Linux 的缓冲区共享机制。CUDA 驱动将显存地址范围导出成文件描述符。GDRCopy 用户库再把该描述符交给 Linux `mmap()`，取得可由 CPU 访问的虚拟地址。这条调用链由 NVIDIA 驱动承担导出和映射，应用可以只安装 GDRCopy 用户库。 [GDRCopy 后端说明][upstream-dmabuf] · [NVIDIA CUDA 导出接口][cuda-export]
 
-```mermaid
-flowchart TD
-    A["gdr_open"]
-    B{"环境变量值等于 1？"}
-    C["打开 /dev/gdrdrv 并检查接口版本"]
-    D{"初始化 gdrdrv 成功？"}
-    E["选中 GDR_USE_GDRDRV"]
-    F["动态加载 libcuda.so 并检查 CUDA 驱动版本"]
-    G{"至少一张可见 GPU 支持 DMA-BUF mmap？"}
-    H["选中 GDR_USE_DMABUF"]
-    I["返回 NULL"]
-    A --> B
-    B -->|"否"| C --> D
-    D -->|"是"| E
-    D -->|"否"| F
-    B -->|"是，跳过 gdrdrv"| F
-    F -->|"初始化成功"| G
-    F -->|"失败，包括版本低于 13.3"| I
-    G -->|"是"| H
-    G -->|"否或探测失败"| I
-```
+![2.6 起 gdr_open 优先选择字符设备并在初始化失败时尝试 DMA-BUF](figures/05-backend-choice.svg)
 
 **图 5　`gdr_open()` 的选择树。** 环境变量是 `GDRCOPY_USE_DMABUF_MMAP`。检查发生在每次 `gdr_open()` 时，结果保存在 `g->cache_backend`。后续 pin 和 map 沿同一后端执行。默认情况下，设备节点不可访问、版本查询失败或库与模块版本不兼容，都可能让这次打开落到 DMA-BUF。固定具体缓冲区失败时没有逐缓冲区回退。 [优先顺序和版本检查][open] · [固定分流][pin-dispatch] · [映射分流][map-dispatch]
 
 `gdr_cuda_ftable_init()` 使用 `dlopen("libcuda.so", RTLD_LAZY)` 加载用户态 CUDA 驱动，用 `dlsym()` 找到 `cuDriverGetVersion` 与 `cuGetProcAddress`。最低版本值是 `13030`，也就是 CUDA 驱动接口 13.3。函数表按这个版本请求其余 12 个操作函数，因此实际使用的 CUDA 版本以驱动报告为准。成功后 `gdr_cuda_init()` 调 `cuInit(0)`，维护函数表引用计数。 `gdr_open()` 枚举的是进程可见 GPU，遇到第一个报告支持 `CU_DEVICE_ATTRIBUTE_DMA_BUF_MMAP_SUPPORTED` 的设备即通过该检查。固定时仍需验证缓冲区归属的 GPU。 [动态加载与版本门槛][cuda-loader] · [设备枚举与属性][cuda-device]
 
+上游 v2.6 在相同的设备检测函数里查询 `CU_DEVICE_ATTRIBUTE_DMA_BUF_SUPPORTED`。上游 v2.7 改为 `CU_DEVICE_ATTRIBUTE_DMA_BUF_MMAP_SUPPORTED`，用来判断导出的描述符是否支持 CPU 映射。下文的能力分支以本文的 2.7 分析基线为准。 [v2.6 检查条件][cuda-device-26] · [v2.7 检查条件][cuda-device]
+
 ## 显存怎样变成文件描述符
 
-```mermaid
-sequenceDiagram
-    participant A as 应用
-    participant U as libgdrapi.so
-    participant C as libcuda.so
-    participant L as Linux 内核
-    A->>U: gdr_pin_buffer_v2()
-    Note over U: 按主机页对齐范围
-    U->>C: cuPointerGetAttribute()
-    U->>C: cuDeviceGet()
-    U->>C: cuDeviceGetAttribute()
-    U->>C: cuCtxGetCurrent()
-    opt 当前线程没有 CUDA 上下文
-        U->>C: cuDevicePrimaryCtxRetain()
-        U->>C: cuCtxSetCurrent()
-    end
-    U->>C: cuMemGetHandleForAddressRange()
-    C-->>U: 返回 DMA-BUF 文件描述符
-    U-->>A: 保存描述符并返回 gdr_mh_t
-    A->>U: gdr_map_v2()
-    U->>L: mmap(dma_buf_fd, page_offset)
-    L-->>U: CPU 虚拟地址
-    U-->>A: 返回 cpu_ptr
-```
+![CUDA 将设备地址范围导出为文件描述符，Linux 将描述符映射为 CPU 指针](figures/06-dmabuf-map.svg)
 
 **图 6　从 CUDA 设备地址到 CPU 指针。** CUDA 导出步骤在 `gdr_pin_buffer_dmabuf()`，Linux 映射步骤在 `gdr_map_dmabuf()`。导出结果先保存到用户库的内存句柄里。应用拿到的公共句柄与底层 DMA-BUF 文件描述符是两种对象。 [导出实现][pin-dmabuf] · [映射实现][map-dmabuf]
 
@@ -124,6 +83,7 @@ README 对显式请求的措辞容易被理解为只能使用默认标志。源�
 [u-attrs]: https://github.com/maxiaoxuxu/gdrcopy/blob/0d85ee38d696495592c1d589ab42e021d35cda61/src/gdrapi.c#L1483-L1564
 [cuda-loader]: https://github.com/maxiaoxuxu/gdrcopy/blob/0d85ee38d696495592c1d589ab42e021d35cda61/src/cuda_wrapper.c#L32-L222
 [cuda-device]: https://github.com/maxiaoxuxu/gdrcopy/blob/0d85ee38d696495592c1d589ab42e021d35cda61/src/cuda_wrapper.c#L224-L307
+[cuda-device-26]: https://github.com/NVIDIA/gdrcopy/blob/93c606bbcaa10457cbbab93163aa446d902b983d/src/cuda_wrapper.c#L268-L286
 [cuda-errors]: https://github.com/maxiaoxuxu/gdrcopy/blob/0d85ee38d696495592c1d589ab42e021d35cda61/src/cuda_wrapper.h#L82-L97
 [cuda-export]: https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MEM.html
 [linux-mmap]: https://man7.org/linux/man-pages/man2/mmap.2.html

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="284" viewBox="0 0 780 284" role="img" aria-labelledby="title description">
+  <title id="title">主动释放与 NVIDIA 失效回调</title>
+  <desc id="description">应用正常释放时先取消 CPU 映射，再解除固定。非持久模式下 NVIDIA 可以先回调；回调撤销映射并释放页表，应用仍要清理句柄。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#465b72"/></marker>
+    <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#174b8c"/></marker>
+    <marker id="teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#136551"/></marker>
+    <marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#8b4a11"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="779" height="283" rx="13" fill="#f6f8fb" stroke="#cbd6e3"/>
+  <rect x="24" y="19" width="352" height="32" rx="6" fill="#edf5ff" stroke="none"/>
+  <text x="36" y="40" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="start">应用主动释放</text>
+  <rect x="404" y="19" width="352" height="32" rx="6" fill="#fff4e7" stroke="none"/>
+  <text x="416" y="40" fill="#8b4a11" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="start">NVIDIA 先通知失效 · 非持久模式</text>
+  <rect x="24" y="66" width="352" height="62" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="200.0" y="91" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">解除 CPU 映射</text>
+  <text x="200.0" y="112" fill="#174b8c" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">gdr_unmap() → munmap()</text>
+  <rect x="24" y="145" width="352" height="62" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="200.0" y="170" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">解除固定并释放句柄</text>
+  <text x="200.0" y="191" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="middle">gdr_unpin_buffer() → 对应的 NVIDIA put</text>
+  <rect x="404" y="66" width="352" height="62" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="580.0" y="91" fill="#8b4a11" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">NVIDIA 驱动通知 gdrdrv</text>
+  <text x="580.0" y="112" fill="#8b4a11" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">gdrdrv_get_pages_free_callback()</text>
+  <rect x="404" y="145" width="352" height="62" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="580.0" y="170" fill="#8b4a11" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">释放页表并撤销 CPU 页表项</text>
+  <text x="580.0" y="191" fill="#8b4a11" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">cb_flag = 1    |    page_table = NULL</text>
+  <path d="M200 128V141" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <path d="M580 128V141" fill="none" stroke="#8b4a11" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#amber)"/>
+  <rect x="24" y="226" width="732" height="32" rx="6" fill="#f6f8fb" stroke="none"/>
+  <text x="36" y="247" fill="#465b72" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="start">回调先完成时，应用仍需清理映射和句柄。驱动看到页表已清空，就跳过 NVIDIA put。</text>
+</svg>

@@ -45,29 +45,7 @@
 
 ## 固定显存并拿到 NVIDIA 页表
 
-```mermaid
-sequenceDiagram
-    participant A as 应用
-    participant U as libgdrapi.so
-    participant K as gdrdrv
-    participant N as nvidia.ko
-    A->>U: gdr_open()
-    U->>K: open 和 GET_VERSION
-    K-->>U: fd 和驱动版本
-    U-->>A: gdr_t
-    A->>U: gdr_pin_buffer_v2()
-    U->>K: ioctl PIN_BUFFER_V2
-    Note over K: __gdrdrv_pin_buffer()
-    alt 持久模式且有独立 API
-        K->>N: nvidia_p2p_get_pages_persistent()
-    else 非持久模式或旧版接口
-        K->>N: nvidia_p2p_get_pages()
-    end
-    N-->>K: page_table
-    Note over K: 验证页表并登记 mr
-    K-->>U: copy_to_user 返回内核 handle
-    U-->>A: 不透明句柄 gdr_mh_t
-```
+![固定显存时从应用、用户库和 gdrdrv 到 NVIDIA 驱动取页](figures/02-pin-kernel.svg)
 
 **图 2　固定显存的跨层调用。** 驱动给 NVIDIA 传入对齐的地址和长度，旧接口还接收 `p2p_token`、`va_space`、回调及其参数。应用拿到的 `gdr_mh_t` 要继续交给 map 才能获得 CPU 地址。 [用户库固定路径][u-pin] · [取页与返回 handle][k-pin]
 
@@ -86,22 +64,7 @@ sequenceDiagram
 
 ## 把显存页映射到 CPU 虚拟地址
 
-```mermaid
-flowchart TB
-    A["gdr_map_v2"]
-    B["gdr_map_gdrdrv 请求 CPU 映射属性"]
-    C["mmap 字符设备，offset = handle × 主机页大小"]
-    D["gdrdrv_mmap 从 vm_pgoff 还原 handle"]
-    E{"页表、范围、对齐和失效状态均通过？"}
-    F["选择页属性并合并连续物理页"]
-    G["gdrdrv_remap_gpu_mem 计算 PFN"]
-    H["Linux remap 建立 CPU 页表项"]
-    I["mmap 返回 CPU 地址，GET_INFO 返回实际属性"]
-    J["返回映射错误"]
-    A --> B --> C --> D --> E
-    E -->|"是"| F --> G --> H --> I
-    E -->|"否"| J
-```
+![内核句柄查找 NVIDIA 页表并映射到连续的 CPU 虚拟地址](figures/03-map-kernel.svg)
 
 **图 3　固定之后，CPU 页表如何建立。** 映射属性请求是支持该命令的驱动上的步骤。页帧号 `PFN` 由 NVIDIA 返回的物理地址右移 Linux 主机页的位数得到。 [用户态 map][u-map] · [内核 map][k-mmap] · [Linux 重映射调用][k-remap]
 
@@ -121,24 +84,7 @@ flowchart TB
 
 ## 释放与失效回调
 
-```mermaid
-flowchart TB
-    M["已固定并已映射的 mr"]
-    A["应用正常结束访问"]
-    B["gdr_unmap 调用 munmap"]
-    C["gdr_unpin_buffer 解除固定"]
-    D{"mr 还持有 page_table？"}
-    E["调用对应的 NVIDIA put_pages"]
-    F["移除并释放 mr"]
-    N["NVIDIA 发起失效，仅带回调模式"]
-    O["回调置 cb_flag，释放 NVIDIA 页表"]
-    P["撤销 CPU 页表项并清空 mr 的页表"]
-    M --> A --> B --> C --> D
-    D -->|"有"| E --> F
-    D -->|"回调已处理"| F
-    M --> N --> O --> P
-    P -->|"应用后续解除映射并 unpin"| C
-```
+![主动解除固定与 NVIDIA 非持久映射失效回调的两条路径](figures/04-cleanup.svg)
 
 **图 4　正常清理和 NVIDIA 主动失效。** CPU 映射撤销与 NVIDIA 页引用释放属于两个动作。带回调模式要处理二者的先后以及与主动释放的并发。 [回调与计数][k-callback] · [解除固定与释放][k-free]
 

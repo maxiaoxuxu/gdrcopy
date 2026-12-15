@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="274" viewBox="0 0 780 274" role="img" aria-labelledby="title description">
+  <title id="title">从内核句柄到 CPU 映射</title>
+  <desc id="description">用户态把内核句柄编码进 mmap 偏移。gdrdrv 找回区域，将页表中的物理页映射到连续 CPU 虚拟地址，并通过 mmap 返回指针。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#465b72"/></marker>
+    <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#174b8c"/></marker>
+    <marker id="teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#136551"/></marker>
+    <marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#8b4a11"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="779" height="273" rx="13" fill="#f6f8fb" stroke="#cbd6e3"/>
+  <rect x="24" y="20" width="221" height="63" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="134.5" y="45" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">用户库编码文件偏移</text>
+  <text x="134.5" y="66" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">handle &lt;&lt; page_shift</text>
+  <rect x="278" y="20" width="224" height="63" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="390.0" y="45" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">驱动查找区域与页表</text>
+  <text x="390.0" y="66" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">vm_pgoff → handle → mr</text>
+  <rect x="535" y="20" width="221" height="63" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="645.5" y="45" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">Linux 建立 CPU 页表项</text>
+  <text x="645.5" y="66" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">io_remap_pfn_range()</text>
+  <path d="M245 52H274" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <path d="M502 52H531" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <text x="24" y="109" fill="#465b72" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="start">示例物理首地址</text>
+  <rect x="178" y="91" width="126" height="40" rx="8" fill="#edf5ff" stroke="#cbd6e3"/>
+  <rect x="310" y="91" width="126" height="40" rx="8" fill="#edf5ff" stroke="#cbd6e3"/>
+  <rect x="573" y="91" width="126" height="40" rx="8" fill="#e8f7f1" stroke="#cbd6e3"/>
+  <text x="241" y="116" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="700" text-anchor="middle">0x100000</text>
+  <text x="373" y="116" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="700" text-anchor="middle">0x110000</text>
+  <text x="636" y="116" fill="#14263a" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="700" text-anchor="middle">0x300000</text>
+  <text x="504" y="116" fill="#465b72" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="middle">间隔</text>
+  <path d="M307 132V162" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <path d="M636 132V162" fill="none" stroke="#136551" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+  <text x="24" y="190" fill="#465b72" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="start">映射后的 CPU 范围</text>
+  <rect x="178" y="166" width="342" height="42" rx="0" fill="#edf5ff" stroke="#174b8c"/>
+  <rect x="520" y="166" width="179" height="42" rx="0" fill="#e8f7f1" stroke="#136551"/>
+  <text x="349" y="192" fill="#174b8c" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="700" text-anchor="middle">V 到 V + 128 KiB</text>
+  <text x="609" y="192" fill="#136551" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="700" text-anchor="middle">再接 64 KiB</text>
+  <text x="24" y="245" fill="#465b72" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="400" text-anchor="start">驱动校验句柄与范围，合并连续物理段。成功后 mmap() 返回连续 CPU 地址的首指针 V。</text>
+</svg>

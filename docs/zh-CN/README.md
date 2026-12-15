@@ -2,8 +2,6 @@
 
 > 分析基线为 `maxiaoxuxu/gdrcopy` 的 [`0d85ee38d696495592c1d589ab42e021d35cda61`](https://github.com/maxiaoxuxu/gdrcopy/commit/0d85ee38d696495592c1d589ab42e021d35cda61)。用户态库接口与 `gdrdrv` 模块的版本宏均为 **2.7**。文中的源码链接固定到该提交，便于对照行号。
 
-上游变更日志将 DMA-BUF `mmap()` 后端列为 **2.6** 引入的功能。若对照 2.5.x 或更早的源码，先从 `gdrdrv` 路径读起。 [版本变更记录][release-history]
-
 ## 阅读目录
 
 | 章节 | 从哪里看 | 能回答什么 |
@@ -11,6 +9,16 @@
 | [01 内核驱动与 NVIDIA 接口](01-gdrdrv.md) | `gdrdrv_init()` → `__gdrdrv_pin_buffer()` → `gdrdrv_mmap()` | 模块怎么加载，向 NVIDIA 驱动传什么，页表如何变成 CPU 指针，何时取消映射 |
 | [02 DMA-BUF 后端与 CUDA 驱动接口](02-dmabuf.md) | `gdr_open()` → `gdr_cuda_init()` → `gdr_pin_buffer_dmabuf()` | 如何选择后端，`cu*` 函数如何加载和调用，导出的文件描述符交给谁 |
 | [03 使用、数据复制与验证](03-usage.md) | `tests/copylat.cpp`、`tests/common.cpp`、`gdr_copy_*_mapping()` | 如何按平台运行两种后端，怎样选择映射类型，怎样观察同步、延迟和带宽 |
+
+## 版本与接口
+
+| 源码快照 | 映射路径 | 对照源码时看什么 |
+| --- | --- | --- |
+| [上游 v2.5.2][source-252] | `gdr_open()` 打开 `/dev/gdrdrv` | `gdr_pin_buffer()`、`gdr_pin_buffer_v2()`、`gdr_map()`、`gdr_map_v2()`、`gdr_unmap()`、`gdr_unpin_buffer()` 以及两条基本 CPU 复制接口均已存在。NVIDIA 的传统取页和持久取页两条内核分支也已存在 |
+| [上游 v2.6][source-26] | 新增 DMA-BUF `mmap()`，同一套应用接口可以进入两种后端 | 新增 `GDR_ATTR_USING_DMA_BUF_MMAP` 与 `GDRCOPY_USE_DMABUF_MMAP=1`。该标签内的 DMA-BUF 设备检查使用 `CU_DEVICE_ATTRIBUTE_DMA_BUF_SUPPORTED` |
+| [上游 v2.7][source-27]、本文分析基线 `0d85ee3` | 保留两种后端，设备检查改用 `CU_DEVICE_ATTRIBUTE_DMA_BUF_MMAP_SUPPORTED` | 新增 `gdr_copy_to_mapping_v2()`、`gdr_copy_from_mapping_v2()`、`gdr_copy_fence()` 与 `GDR_ATTR_VMA_INHERITED_ON_FORK` |
+
+`gdr_pin_buffer_v2()` 中的 `v2` 指该函数的第二版接口。上游 2.5 已引入它，使用 2.5.x 源码时可以沿第 01 章的字符设备路径阅读。第 02 章解释从 2.6 加入的 DMA-BUF 路径，调用细节按 2.7 基线。 [v2.5.2 公共头文件][header-252] · [v2.5.2 内核取页][pages-252] · [版本变更记录][release-history]
 
 ## 先理解一块显存如何有两个地址
 
@@ -20,23 +28,7 @@
 - **建立映射（map）**让 Linux 把显存范围映射到当前进程的 CPU 虚拟地址空间，返回 CPU 指针。对同一块缓冲区，通常一次固定、一次映射，随后多次复制。
 - **复制（copy）**由应用线程在用户态执行 CPU 读写。写入时 CPU 从主机缓冲区读取、向显存映射写入。读回时方向相反。
 
-```mermaid
-flowchart TB
-    A["应用通过 CUDA 申请显存"]
-    P["device_ptr · GPU 虚拟地址"]
-    B{"gdr_open 选择后端"}
-    C["gdrdrv · 向 NVIDIA 内核驱动获取页表"]
-    D["DMA-BUF · 向 CUDA 驱动导出描述符"]
-    M["mmap 建立 CPU 映射并返回 cpu_ptr"]
-    H["应用线程读取或写入 cpu_ptr"]
-    G["同一块底层显存"]
-    A --> P --> B
-    B --> C --> M
-    B --> D --> M
-    M --> H
-    P -->|"GPU 侧访问"| G
-    H -->|"CPU 侧访问"| G
-```
+![两个虚拟地址访问同一块显存](figures/01-addresses.svg)
 
 **图 1　从显存分配到两侧访问。** `device_ptr` 是应用交给 `gdr_pin_buffer_v2()` 的地址，`cpu_ptr` 是 `gdr_map_v2()` 的输出。标准复制函数的入参是 `cpu_ptr` 和普通主机缓冲区地址。PCI Express 平台常通过 GPU 基址寄存器窗口 BAR1 暴露显存。具备 CPU 与 GPU 内存一致性的某些平台也可以建立可缓存映射。 [公共接口与参数][public] · [复制入口][copy] · [NVIDIA 显存访问机制][nvidia-rdma]
 
@@ -75,3 +67,8 @@ GDRCopy 借用了 GPUDirect RDMA 的显存访问能力。区分实际用途时�
 [nvidia-rdma]: https://docs.nvidia.com/cuda/gpudirect-rdma/index.html
 [rdma-verbs]: https://man7.org/linux/man-pages/man3/ibv_reg_mr.3.html
 [release-history]: https://github.com/maxiaoxuxu/gdrcopy/blob/0d85ee38d696495592c1d589ab42e021d35cda61/CHANGELOG.md#L7-L24
+[source-252]: https://github.com/NVIDIA/gdrcopy/blob/c91ad9f178e5fb729fc5b6dc62a77c3bb364d6c9/src/gdrapi.c#L124-L162
+[header-252]: https://github.com/NVIDIA/gdrcopy/blob/c91ad9f178e5fb729fc5b6dc62a77c3bb364d6c9/include/gdrapi.h#L68-L198
+[pages-252]: https://github.com/NVIDIA/gdrcopy/blob/c91ad9f178e5fb729fc5b6dc62a77c3bb364d6c9/src/gdrdrv/gdrdrv.c#L869-L889
+[source-26]: https://github.com/NVIDIA/gdrcopy/tree/93c606bbcaa10457cbbab93163aa446d902b983d
+[source-27]: https://github.com/NVIDIA/gdrcopy/tree/7344efbd4e0a2ba9da2183b4cc0f10a092b3ca67

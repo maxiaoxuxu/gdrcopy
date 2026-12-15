@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="231" viewBox="0 0 780 231" role="img" aria-labelledby="title description">
+  <title id="title">同一块显存，两种虚拟地址</title>
+  <desc id="description">CUDA 分配给 GPU device_ptr。GDRCopy 固定并映射同一分配，给 CPU cpu_ptr。两个地址均通向同一底层显存。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#465b72"/></marker>
+    <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#174b8c"/></marker>
+    <marker id="teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#136551"/></marker>
+    <marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9z" fill="#8b4a11"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="779" height="230" rx="13" fill="#f6f8fb" stroke="#cbd6e3"/>
+  <rect x="28" y="24" width="291" height="64" rx="8" fill="#edf5ff" stroke="#cbd6e3"/>
+  <text x="173.5" y="49" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">CUDA 分配显存，GPU 使用</text>
+  <text x="173.5" y="70" fill="#174b8c" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">device_ptr</text>
+  <rect x="461" y="24" width="291" height="64" rx="8" fill="#e8f7f1" stroke="#cbd6e3"/>
+  <text x="606.5" y="49" fill="#136551" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">GDRCopy 建立映射，CPU 使用</text>
+  <text x="606.5" y="70" fill="#136551" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="400" text-anchor="middle">cpu_ptr</text>
+  <path d="M319 55H457" fill="none" stroke="#136551" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+  <text x="390" y="46" fill="#136551" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="middle">固定并映射</text>
+  <path d="M173 88V150H263" fill="none" stroke="#174b8c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+  <path d="M607 88V150H517" fill="none" stroke="#136551" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+  <text x="184" y="133" fill="#174b8c" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="start">GPU 读写</text>
+  <text x="596" y="133" fill="#136551" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="middle">CPU 读写</text>
+  <rect x="267" y="119" width="246" height="62" rx="8" fill="#ffffff" stroke="#cbd6e3"/>
+  <text x="390.0" y="144" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="15" font-weight="700" text-anchor="middle">同一块底层显存</text>
+  <text x="390.0" y="165" fill="#14263a" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="400" text-anchor="middle">两个地址指向同一分配</text>
+  <text x="28" y="210" fill="#465b72" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="400" text-anchor="start">先 pin、map，随后用 CPU 指针多次复制。</text>
+</svg>

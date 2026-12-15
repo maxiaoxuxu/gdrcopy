@@ -71,18 +71,7 @@ GDRCOPY_USE_DMABUF_MMAP=1 ./tests/gdrcopy_copylat -d 0 -s 65536 -M default
 
 下面的示例默认使用第一个可见 GPU。它在对齐后的 64 KiB 范围里访问偏移 128 字节处的数据。CPU 写入后通过 CUDA 读回校验，CUDA 再写入另一值并同步，CPU 从映射读回。应用可按日志验证选到的后端和映射类型。
 
-```mermaid
-flowchart TB
-    A["cuMemAlloc 返回原始分配地址 allocation"]
-    B["对齐后得到 device_ptr"]
-    C["pin 加 map 得到 cpu_base"]
-    D["目标 GPU 地址 device_ptr + 128"]
-    E["目标 CPU 地址 cpu_base + 128"]
-    F["同一段显存中的 4 字节"]
-    A --> B --> C
-    B --> D --> F
-    C --> E --> F
-```
+![GPU 与 CPU 在各自对齐基址上加 128 字节后访问同一处显存](figures/07-subrange.svg)
 
 **图 7　子区间访问。** 固定和映射的是整段对齐范围。应用在 CUDA 地址和 CPU 地址上分别增加同一个偏移，只复制实际需要的 4 字节。解除映射仍传 `cpu_base` 与原映射长度，释放 CUDA 显存仍传 `allocation`。
 
@@ -224,28 +213,7 @@ GDRCOPY_USE_DMABUF_MMAP=1 ./gdr_roundtrip
 
 ### 从 copy 入口到 CPU 读写
 
-```mermaid
-flowchart TB
-    A["用户拿到 CPU 映射地址"]
-    B{"本次复制方向"}
-    C["gdr_copy_to_mapping：主机缓冲区到显存"]
-    D["gdr_copy_from_mapping：显存到主机缓冲区"]
-    E["按映射属性、指令能力、对齐和长度选择 CPU 实现"]
-    F["写合并路径：对齐头尾，批量读写中间块"]
-    G["可缓存路径：memcpy"]
-    H["设备内存路径：受约束的宽度访问"]
-    I["按标志和映射属性执行写屏障"]
-    J["按标志和映射属性在复制前执行读屏障"]
-    A --> B
-    B --> C --> E
-    B --> D --> J --> E
-    E --> F
-    E --> G
-    E --> H
-    F --> I
-    G --> I
-    H --> I
-```
+![CPU 执行主机缓冲区到显存映射的复制和反向读回](figures/08-copy-directions.svg)
 
 **图 8　两个后端共用同一组 CPU 复制实现。** 读屏障在读取前执行，复制后可能还需要写屏障。例如部分读取实现使用非暂存写指令把读回数据写入主机缓冲区，写屏障也用于这个方向。 [读写入口与屏障接口][copy-entry] · [写实现][copy-write] · [读实现][copy-read]
 
